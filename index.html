@@ -12,11 +12,6 @@
       margin: 0;
       padding: 20px;
     }
-    h1 {
-      text-align: center;
-      color: #333;
-      margin-bottom: 30px;
-    }
     .gallery {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -53,8 +48,6 @@
 </head>
 <body>
 
-  <h1>Cat Gallery</h1>
-  <!-- 빠졌던 갤러리 컨테이너 추가 -->
   <div id="gallery" class="gallery"></div>
 
   <script>
@@ -62,7 +55,8 @@
     const PREFIX = 'image';
     const START_NUM = 1;
     const END_NUM = 15;
-    const EXTENSIONS = ['jpg', 'png', 'JPG', 'PNG', 'jpeg', 'webp'];
+    // gif와 GIF 확장자 추가
+    const EXTENSIONS = ['jpg', 'png', 'gif', 'JPG', 'PNG', 'GIF', 'jpeg', 'webp'];
 
     const gallery = document.getElementById('gallery');
 
