@@ -36,7 +36,7 @@
     .card:hover {
       transform: translateY(-4px);
     }
-    .card img {
+    .card img, .card video {
       width: 100%;
       height: 240px;
       object-fit: cover;
@@ -57,44 +57,72 @@
     const FOLDER = 'image';
     const PREFIX = 'image';
     const START_NUM = 1;
-    const END_NUM = 15;
-    const EXTENSIONS = ['jpg', 'png', 'JPG', 'PNG', 'jpeg', 'webp'];
+    // 요청하신 확장자 목록 및 대문자 대응 (anvi 오타 가능성 대비 avif도 함께 포함)
+    const EXTENSIONS = ['png', 'jpeg', 'jpg', 'webp', 'anvi', 'avif', 'gif', 'mp4', 'PNG', 'JPEG', 'JPG', 'WEBP', 'ANVI', 'AVIF', 'GIF', 'MP4'];
 
     const gallery = document.getElementById('gallery');
 
-    for (let i = START_NUM; i <= END_NUM; i++) {
+    function loadMedia(index) {
       let extIndex = 0;
 
-      const card = document.createElement('div');
-      card.className = 'card';
+      const tryNextExtension = () => {
+        if (extIndex >= EXTENSIONS.length) {
+          // 현재 번호에 해당하는 확장자 파일이 하나도 없으면 탐색 종료
+          return;
+        }
 
-      const img = document.createElement('img');
-      const caption = document.createElement('p');
-
-      const updateSource = () => {
-        const fileName = `${PREFIX}${i}.${EXTENSIONS[extIndex]}`;
+        const ext = EXTENSIONS[extIndex];
+        const fileName = `${PREFIX}${index}.${ext}`;
         const filePath = `${FOLDER}/${fileName}`;
-        img.src = filePath;
-        img.alt = fileName;
-        caption.textContent = fileName;
-        img.onclick = () => window.open(filePath, '_blank');
-      };
+        const isVideo = ext.toLowerCase() === 'mp4';
 
-      img.onerror = () => {
-        extIndex++;
-        if (extIndex < EXTENSIONS.length) {
-          updateSource();
+        const mediaEl = document.createElement(isVideo ? 'video' : 'img');
+        mediaEl.src = filePath;
+
+        if (isVideo) {
+          mediaEl.muted = true;
+          mediaEl.loop = true;
+          mediaEl.autoplay = true;
+          mediaEl.playsInline = true;
         } else {
-          card.style.display = 'none';
+          mediaEl.alt = fileName;
+        }
+
+        const handleSuccess = () => {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const caption = document.createElement('p');
+          caption.textContent = fileName;
+
+          mediaEl.onclick = () => window.open(filePath, '_blank');
+
+          card.appendChild(mediaEl);
+          card.appendChild(caption);
+          gallery.appendChild(card);
+
+          // 순서 보장을 위해 현재 파일 로드 성공 후 다음 번호 탐색
+          loadMedia(index + 1);
+        };
+
+        const handleError = () => {
+          extIndex++;
+          tryNextExtension();
+        };
+
+        if (isVideo) {
+          mediaEl.onloadeddata = handleSuccess;
+          mediaEl.onerror = handleError;
+        } else {
+          mediaEl.onload = handleSuccess;
+          mediaEl.onerror = handleError;
         }
       };
 
-      updateSource();
-
-      card.appendChild(img);
-      card.appendChild(caption);
-      gallery.appendChild(card);
+      tryNextExtension();
     }
+
+    loadMedia(START_NUM);
   </script>
 </body>
 </html>
