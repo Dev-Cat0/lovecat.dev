@@ -55,7 +55,7 @@
     const FOLDER = 'image';
     const PREFIX = 'image';
     const START_NUM = 1;
-    const END_NUM = 52;
+    const END_NUM = 53;
     const EXTENSIONS = ['jpg', 'png', 'gif', 'JPG', 'PNG', 'GIF', 'jpeg', 'webp', 'mp4', 'MP4'];
 
     const gallery = document.getElementById('gallery');
@@ -67,7 +67,6 @@
       const caption = document.createElement('p');
 
       const updateSource = () => {
-        // 기존에 들어있던 미디어 요소(img 또는 video)가 있다면 제거
         const oldMedia = card.querySelector('img, video');
         if (oldMedia) oldMedia.remove();
 
@@ -76,16 +75,15 @@
         const filePath = `${FOLDER}/${fileName}`;
         const isVideo = currentExt.toLowerCase() === 'mp4';
 
-        // 확장자에 따라 video 또는 img 태그 생성
         const media = document.createElement(isVideo ? 'video' : 'img');
         media.src = filePath;
         media.onclick = () => window.open(filePath, '_blank');
 
         if (isVideo) {
-          media.muted = true;      // 자동 재생을 위한 음소거
-          media.loop = true;       // 반복 재생
-          media.autoplay = true;   // 자동 재생
-          media.playsInline = true; // 모바일 환경 인라인 재생
+          media.muted = true;
+          media.loop = true;
+          media.autoplay = true;
+          media.playsInline = true;
         } else {
           media.alt = fileName;
         }
